@@ -82,7 +82,7 @@ plugins=(
    zsh-syntax-highlighting
    zsh-completions
    zsh-autosuggestions
-   zsh-history-substring-search
+#   zsh-history-substring-search
  )
 
 source $ZSH/oh-my-zsh.sh
@@ -157,6 +157,17 @@ alias vscode='code'
 
 # Added by Antigravity
 export PATH="$HOME/.antigravity/antigravity/bin:$PATH"
+
+OS_NAME="$(uname)"
+if [ "$OS_NAME" = "Linux" ]; then
+  alias pbcopy='xclip -selection clipboard'
+  alias pbpaste='xclip -selection clipboard -o'
+  alias wezterm='WAYLAND_DISPLAY="" wezterm'
+  # Created by `pipx` on 2025-12-14 12:01:46
+  export PATH="$PATH:/home/konbu1610/.local/bin"
+  export PATH=~/.npm-global/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin:/home/konbu1610/.local/bin:/home/konbu1610/.local/bin:/home/konbu1610/.local/bin:/home/konbu1610/.local/bin
+  source "$HOME/.cargo/env"
+fi
 
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh

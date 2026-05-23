@@ -2,10 +2,20 @@ local wezterm = require("wezterm")
 local config = wezterm.config_builder()
 
 config.automatically_reload_config = true
-config.font_size = 18.0
+if wezterm.target_triple == "aarch64-apple-darwin" then
+	config.font_size = 18.0
+elseif string.find(wezterm.target_triple, "linux") then
+	config.font_size = 12.0
+end
 config.use_ime = true
 config.window_background_opacity = 0.7
 config.macos_window_background_blur = 20
+config.window_padding = {
+	left = 0,
+	right = 0,
+	top = 0,
+	bottom = 0,
+}
 
 ----------------------------------------------------
 -- Tab
