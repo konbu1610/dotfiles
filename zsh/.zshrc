@@ -163,9 +163,10 @@ if [ "$OS_NAME" = "Linux" ]; then
   alias pbcopy='xclip -selection clipboard'
   alias pbpaste='xclip -selection clipboard -o'
   alias wezterm='WAYLAND_DISPLAY="" wezterm'
-  # Created by `pipx` on 2025-12-14 12:01:46
-  export PATH="$PATH:/home/konbu1610/.local/bin"
-  export PATH=~/.npm-global/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin:/home/konbu1610/.local/bin:/home/konbu1610/.local/bin:/home/konbu1610/.local/bin:/home/konbu1610/.local/bin
+  # Created by `pipx`
+  export PATH="$HOME/.local/bin:$PATH"
+  # npm global
+  export PATH="$HOME/.npm-global/bin:$PATH"
   source "$HOME/.cargo/env"
 fi
 
