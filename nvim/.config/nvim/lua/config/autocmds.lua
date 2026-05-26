@@ -21,13 +21,6 @@ vim.api.nvim_create_autocmd({ "BufEnter", "WinEnter" }, {
   end,
 })
 
--- C++の保存時に自動整形を行う
-vim.api.nvim_create_autocmd("BufWritePre", {
-  pattern = { "*.cpp", "*.h" },
-  callback = function()
-    vim.lsp.buf.format({ async = false })
-  end,
-})
 
 vim.api.nvim_create_autocmd("FileType", {
   pattern = { "cpp", "c", "hpp", "h" },

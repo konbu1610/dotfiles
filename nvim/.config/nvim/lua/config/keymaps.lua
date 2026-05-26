@@ -15,23 +15,7 @@ vim.keymap.set("n", "<C-j>", ss.move_cursor_down, { desc = "Move to lower pane" 
 vim.keymap.set("n", "<C-k>", ss.move_cursor_up, { desc = "Move to upper pane" })
 vim.keymap.set("n", "<C-l>", ss.move_cursor_right, { desc = "Move to right pane" })
 
--- 一度既存のマッピングを削除（念のため）
-pcall(vim.keymap.del, "n", "<C-l>")
 
--- 新しいマッピングを定義
-vim.keymap.set("n", "<C-l>", function()
-  local ft = vim.bo.filetype
-  -- Debug用（挙動が怪しければコメントアウトを外してください）
-  -- print("Current filetype: " .. ft)
-
-  -- snacks_picker_list (Explorer) の中にいる場合は、絶対に WezTerm に飛ばさない
-  if ft == "snacks_picker_list" or ft == "snacks_explorer" then
-    vim.cmd("wincmd l")
-  else
-    -- それ以外の場合は、smart-splits の通常の挙動（WezTerm連携あり）を実行
-    require("smart-splits").move_cursor_right()
-  end
-end, { desc = "Smart move right or focus editor" })
 
 vim.keymap.set("n", "<leader>cc", "V<leader>gc", {
   remap = true,
