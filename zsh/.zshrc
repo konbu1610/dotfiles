@@ -168,7 +168,10 @@ if [ "$OS_NAME" = "Linux" ]; then
   # npm global
   export PATH="$HOME/.npm-global/bin:$PATH"
   source "$HOME/.cargo/env"
+  eval "$(zoxide init zsh)"
 fi
 
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
+
+[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
