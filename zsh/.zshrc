@@ -157,6 +157,7 @@ alias vscode='code'
 
 # Added by Antigravity
 export PATH="$HOME/.antigravity/antigravity/bin:$PATH"
+export PATH="$HOME/.antigravity-ide/antigravity-ide/bin:$PATH"
 
 OS_NAME="$(uname)"
 if [ "$OS_NAME" = "Linux" ]; then
@@ -169,9 +170,10 @@ if [ "$OS_NAME" = "Linux" ]; then
   export PATH="$HOME/.npm-global/bin:$PATH"
   source "$HOME/.cargo/env"
   eval "$(zoxide init zsh)"
+elif [ "$OS_NAME" = "Darwin" ]; then
+  # Mac用の設定をここに記述します
+  eval "$(zoxide init zsh)"
 fi
-
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
-
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
