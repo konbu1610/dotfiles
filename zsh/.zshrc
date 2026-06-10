@@ -169,11 +169,11 @@ if [ "$OS_NAME" = "Linux" ]; then
   # npm global
   export PATH="$HOME/.npm-global/bin:$PATH"
   source "$HOME/.cargo/env"
-  eval "$(zoxide init zsh)"
 elif [ "$OS_NAME" = "Darwin" ]; then
   # Mac用の設定をここに記述します
-  eval "$(zoxide init zsh)"
 fi
+
+eval "$(zoxide init zsh)"
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
