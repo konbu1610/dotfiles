@@ -59,14 +59,18 @@ end
 vim.keymap.set("n", "<leader>t", toggle_wezterm_terminal, { desc = "Open WezTerm tab at current file's directory" })
 
 local function move_to_problem(problem_label)
-  -- 1. 現在のファイルパスからベースディレクトリ（abcXXXなど）を取得
-  -- 例: .../abcXXX/a/main.cpp -> .../abcXXX
+  -- 1. 現在のファイルパスからベースディレクトリ（abcXXXなど）とファイル名を取得
+  -- 例: .../abcXXX/a/main.cpp -> .../abcXXX と main.cpp
   local current_file = vim.fn.expand("%:p")
+  local current_filename = vim.fn.expand("%:t")
+  if current_filename == "" then
+    current_filename = "main.cpp"
+  end
   local base_dir = vim.fn.fnamemodify(current_file, ":h:h")
 
   -- 2. 移動先のディレクトリとファイルパスを作成
   local target_dir = base_dir .. "/" .. problem_label
-  local target_file = target_dir .. "/main.cpp"
+  local target_file = target_dir .. "/" .. current_filename
 
   -- 3. Neovimでファイルを開く（ファイルが存在する場合）
   if vim.fn.filereadable(target_file) == 1 then

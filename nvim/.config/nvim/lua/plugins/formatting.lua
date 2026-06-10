@@ -6,6 +6,7 @@ return {
       c = { "clang-format" },
       h = { "clang-format" },
       hpp = { "clang-format" },
+      rust = { "rustfmt" },
     },
   },
 }
