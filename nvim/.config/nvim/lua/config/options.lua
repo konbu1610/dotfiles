@@ -123,3 +123,6 @@ vim.keymap.set("n", "<leader>gn", function()
   local next_prob = string.char(string.byte(current_prob) + 1)
   move_to_problem(next_prob)
 end, { desc = "Go to next problem" })
+
+-- 型推論（Inlay Hints）をデフォルトで有効化する
+vim.lsp.inlay_hint.enable(true)
