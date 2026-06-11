@@ -126,3 +126,14 @@ end, { desc = "Go to next problem" })
 
 -- 型推論（Inlay Hints）をデフォルトで有効化する
 vim.lsp.inlay_hint.enable(true)
+
+-- C/C++ のファイルはデフォルトで型表示（Inlay Hints）をオフにする
+vim.api.nvim_create_autocmd("LspAttach", {
+  callback = function(args)
+    local bufnr = args.buf
+    local ft = vim.bo[bufnr].filetype
+    if ft == "cpp" or ft == "c" or ft == "hpp" or ft == "h" then
+      vim.lsp.inlay_hint.enable(false, { bufnr = bufnr })
+    end
+  end,
+})
