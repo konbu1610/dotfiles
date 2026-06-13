@@ -5,6 +5,9 @@ local act = wezterm.action
 local function is_vim(pane)
 	-- 現在のプロセス名を取得
 	local process_name = pane:get_foreground_process_name()
+	if not process_name then
+		return false
+	end
 	-- vim または nvim であれば true を返す
 	return process_name:find("n?vim") ~= nil
 end
@@ -195,15 +198,16 @@ return {
 					new_pane:activate()
 				else
 					-- ■■■ 2. 表示切り替え（Toggle） ■■■
-					local any_zoomed = false
+					-- 現在 Vim が Zoom されている（＝ターミナル非表示）かを判定
+					local vim_is_zoomed = false
 					for _, p_info in ipairs(panes) do
-						if p_info.is_zoomed then
-							any_zoomed = true
+						if p_info.is_zoomed and is_vim(p_info.pane) then
+							vim_is_zoomed = true
 						end
 					end
 
-					if any_zoomed then
-						-- A. 今 Zoom中（＝ターミナルは隠れている）
+					if vim_is_zoomed then
+						-- A. VimがZoom中（＝ターミナルは隠れている）
 						--    → 保存してから、Zoom解除してターミナルを表示
 
 						-- ★追加: ターミナルを表示する前に保存を実行
@@ -229,12 +233,67 @@ return {
 							end
 						end
 					else
-						-- B. 今 分割表示中（＝ターミナルが見えている）
-						--    → NeovimをZoomしてターミナルを隠す
+						-- B. 分割表示中、またはターミナルがZoom中の場合
+						--    → VimをZoomしてターミナルを隠す（非表示にする）
 
 						vim_pane:activate()
 						window:perform_action(act.TogglePaneZoomState, vim_pane)
 					end
+				end
+			end),
+		},
+		{
+			key = "j",
+			mods = "SUPER|SHIFT",
+			action = wezterm.action_callback(function(window, pane)
+				local success, err = pcall(function()
+					local tab = window:active_tab()
+					local panes = tab:panes_with_info()
+
+					local vim_pane = nil
+					local term_pane = nil
+
+					for _, p_info in ipairs(panes) do
+						if is_vim(p_info.pane) then
+							vim_pane = p_info.pane
+						else
+							term_pane = p_info.pane
+						end
+					end
+
+					-- ターミナルペインがない場合は新規作成
+					if not term_pane then
+						if not vim_pane then
+							vim_pane = pane
+						end
+
+						local save_cmd =
+							"\x1c\x0e:lua if vim.bo.buftype == '' and vim.fn.expand('%') ~= '' then vim.cmd('update') end\r"
+						if is_vim(vim_pane) then
+							vim_pane:send_text(save_cmd)
+						end
+
+						local cwd = vim_pane:get_current_working_dir()
+						local cwd_path = ""
+						if cwd then
+							cwd_path = cwd.file_path
+						end
+
+						term_pane = vim_pane:split({
+							direction = "Right",
+							size = 0.3,
+							cwd = cwd_path,
+						})
+					end
+
+					-- ターミナルペインをアクティブにする
+					term_pane:activate()
+					-- ターミナルペインに対してZoom状態をトグルする
+					window:perform_action(act.TogglePaneZoomState, term_pane)
+				end)
+
+				if not success then
+					window:toast_notification("WezTerm Error", tostring(err), 5000)
 				end
 			end),
 		},
