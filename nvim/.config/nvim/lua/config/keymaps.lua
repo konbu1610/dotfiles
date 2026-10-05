@@ -65,3 +65,6 @@ Snacks.toggle
     end,
   })
   :map("<leader>ut")
+
+-- 全選択（Command+A のような挙動）
+vim.keymap.set("n", "<leader>va", "ggVG", { desc = "Select all" })
