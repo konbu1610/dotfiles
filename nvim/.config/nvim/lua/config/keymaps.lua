@@ -70,10 +70,20 @@ Snacks.toggle
 vim.keymap.set("n", "<leader>va", "ggVG", { desc = "Select all" })
 
 -- 右側にトグルターミナルを開く (WezTermでの挙動を再現)
-local right_terminal = nil
-
 local function toggle_right_terminal()
-  -- 現在編集中のファイルのディレクトリを取得（通常バッファの場合のみ）
+  -- 現在フォーカスしているバッファがターミナルの場合は閉じる (hide)
+  if vim.bo.buftype == "terminal" then
+    for _, t in ipairs(Snacks.terminal.list()) do
+      if t:valid() and t.buf == vim.api.nvim_get_current_buf() then
+        t:hide()
+        return
+      end
+    end
+    vim.cmd("hide")
+    return
+  end
+
+  -- 現在編集中のファイルのディレクトリを取得
   local target_dir = nil
   if vim.bo.buftype == "" and vim.fn.expand("%") ~= "" then
     local dir = vim.fn.expand("%:p:h")
@@ -86,35 +96,35 @@ local function toggle_right_terminal()
     end
   end
 
-  -- まだターミナルが未作成、またはバッファが無効化されている場合は新規作成
-  if not right_terminal or not right_terminal:buf_valid() then
-    right_terminal = Snacks.terminal.open(nil, {
-      cwd = target_dir or vim.fn.getcwd(),
-      win = {
-        position = "right",
-        width = 0.3,
-      },
-    })
-    return
-  end
+  target_dir = target_dir or vim.fn.getcwd()
 
-  -- すでに画面上に表示されている場合は隠す (hide)
-  if right_terminal:valid() then
-    right_terminal:hide()
-    return
-  end
+  -- すでに画面上に表示されているターミナルを取得
+  local open_terms = vim.tbl_filter(function(t)
+    return t:valid()
+  end, Snacks.terminal.list())
 
-  -- 隠れていた状態から再表示
-  right_terminal:show()
-  right_terminal:focus()
-
-  -- 編集中のファイルディレクトリがあれば cd で同期
-  if target_dir then
-    local chan = vim.b[right_terminal.buf].terminal_job_id
-    if chan then
-      vim.api.nvim_chan_send(chan, string.format("cd %q\r", target_dir))
+  -- 同じディレクトリのターミナルが既に表示中なら閉じる (トグル動作)
+  for _, t in ipairs(open_terms) do
+    local term_cwd = vim.b[t.buf].snacks_terminal and vim.b[t.buf].snacks_terminal.cwd
+    if term_cwd == target_dir then
+      t:hide()
+      return
     end
   end
+
+  -- 他のディレクトリのターミナルが表示されていたら閉じる（右側を1つに保つため）
+  for _, t in ipairs(open_terms) do
+    t:hide()
+  end
+
+  -- 対象ディレクトリのターミナルを開く (またはトグル再表示)
+  Snacks.terminal.toggle(nil, {
+    cwd = target_dir,
+    win = {
+      position = "right",
+      width = 0.3,
+    },
+  })
 end
 
 vim.keymap.set({ "n", "v" }, "<leader>j", toggle_right_terminal, { desc = "Toggle right terminal" })
