@@ -68,3 +68,20 @@ Snacks.toggle
 
 -- 全選択（Command+A のような挙動）
 vim.keymap.set("n", "<leader>va", "ggVG", { desc = "Select all" })
+
+-- 右側にトグルターミナルを開く (WezTermでの挙動を再現)
+local function toggle_right_terminal()
+  -- 通常バッファで変更があれば自動保存
+  if vim.bo.buftype == "" and vim.fn.expand("%") ~= "" and vim.bo.modified then
+    vim.cmd("silent! update")
+  end
+
+  Snacks.terminal.toggle(nil, {
+    win = {
+      position = "right",
+      width = 0.3,
+    },
+  })
+end
+
+vim.keymap.set({ "n", "v" }, "<leader>j", toggle_right_terminal, { desc = "Toggle right terminal" })
