@@ -70,18 +70,52 @@ Snacks.toggle
 vim.keymap.set("n", "<leader>va", "ggVG", { desc = "Select all" })
 
 -- 右側にトグルターミナルを開く (WezTermでの挙動を再現)
+local right_terminal = nil
+
 local function toggle_right_terminal()
-  -- 通常バッファで変更があれば自動保存
-  if vim.bo.buftype == "" and vim.fn.expand("%") ~= "" and vim.bo.modified then
-    vim.cmd("silent! update")
+  -- 現在編集中のファイルのディレクトリを取得（通常バッファの場合のみ）
+  local target_dir = nil
+  if vim.bo.buftype == "" and vim.fn.expand("%") ~= "" then
+    local dir = vim.fn.expand("%:p:h")
+    if dir ~= "" and vim.fn.isdirectory(dir) == 1 then
+      target_dir = dir
+    end
+    -- 変更があれば自動保存
+    if vim.bo.modified then
+      vim.cmd("silent! update")
+    end
   end
 
-  Snacks.terminal.toggle(nil, {
-    win = {
-      position = "right",
-      width = 0.3,
-    },
-  })
+  -- まだターミナルが未作成、またはバッファが無効化されている場合は新規作成
+  if not right_terminal or not right_terminal:buf_valid() then
+    right_terminal = Snacks.terminal.open(nil, {
+      cwd = target_dir or vim.fn.getcwd(),
+      win = {
+        position = "right",
+        width = 0.3,
+      },
+    })
+    return
+  end
+
+  -- すでに画面上に表示されている場合は隠す (hide)
+  if right_terminal:valid() then
+    right_terminal:hide()
+    return
+  end
+
+  -- 隠れていた状態から再表示
+  right_terminal:show()
+  right_terminal:focus()
+
+  -- 編集中のファイルディレクトリがあれば cd で同期
+  if target_dir then
+    local chan = vim.b[right_terminal.buf].terminal_job_id
+    if chan then
+      vim.api.nvim_chan_send(chan, string.format("cd %q\r", target_dir))
+    end
+  end
 end
 
 vim.keymap.set({ "n", "v" }, "<leader>j", toggle_right_terminal, { desc = "Toggle right terminal" })
+
