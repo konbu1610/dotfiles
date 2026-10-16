@@ -124,15 +124,16 @@ local function toggle_right_terminal()
       position = "right",
       width = 0.3,
       keys = {
-        nav_j = false,
-        term_close_j = { "<C-j>", "hide", desc = "Hide Terminal", mode = "t" },
+        term_close_t = { "<C-t>", "hide", desc = "Hide Terminal", mode = "t" },
         term_close_q = { "<C-q>", "hide", desc = "Hide Terminal", mode = "t" },
       },
     },
   })
 end
 
+-- Ctrl+t でどこからでもトグル (ノーマル, ビジュアル, ターミナル)
+vim.keymap.set({ "n", "v", "t" }, "<C-t>", toggle_right_terminal, { desc = "Toggle right terminal" })
 vim.keymap.set({ "n", "v" }, "<leader>j", toggle_right_terminal, { desc = "Toggle right terminal" })
-vim.keymap.set("t", "<C-j>", toggle_right_terminal, { desc = "Close right terminal" })
 vim.keymap.set("t", "<C-q>", toggle_right_terminal, { desc = "Close right terminal" })
+
 
