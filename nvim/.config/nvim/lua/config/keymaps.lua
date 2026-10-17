@@ -83,6 +83,11 @@ local function toggle_right_terminal()
     return
   end
 
+  -- インサートモードから直接押された場合はノーマルモードに戻す
+  if vim.fn.mode() == "i" then
+    vim.cmd("stopinsert")
+  end
+
   -- 現在編集中のファイルのディレクトリを取得
   local target_dir = nil
   if vim.bo.buftype == "" and vim.fn.expand("%") ~= "" then
@@ -124,6 +129,7 @@ local function toggle_right_terminal()
       position = "right",
       width = 0.3,
       keys = {
+        term_close_dj = { "<D-j>", "hide", desc = "Hide Terminal", mode = "t" },
         term_close_t = { "<C-t>", "hide", desc = "Hide Terminal", mode = "t" },
         term_close_q = { "<C-q>", "hide", desc = "Hide Terminal", mode = "t" },
       },
@@ -131,9 +137,11 @@ local function toggle_right_terminal()
   })
 end
 
--- Ctrl+t でどこからでもトグル (ノーマル, ビジュアル, ターミナル)
+-- Command+j (<D-j>) でどこからでもトグル (ノーマル, ビジュアル, インサート, ターミナル)
+vim.keymap.set({ "n", "v", "i", "t" }, "<D-j>", toggle_right_terminal, { desc = "Toggle right terminal" })
 vim.keymap.set({ "n", "v", "t" }, "<C-t>", toggle_right_terminal, { desc = "Toggle right terminal" })
 vim.keymap.set({ "n", "v" }, "<leader>j", toggle_right_terminal, { desc = "Toggle right terminal" })
 vim.keymap.set("t", "<C-q>", toggle_right_terminal, { desc = "Close right terminal" })
+
 
 
