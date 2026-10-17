@@ -143,5 +143,24 @@ vim.keymap.set({ "n", "v", "t" }, "<C-t>", toggle_right_terminal, { desc = "Togg
 vim.keymap.set({ "n", "v" }, "<leader>j", toggle_right_terminal, { desc = "Toggle right terminal" })
 vim.keymap.set("t", "<C-q>", toggle_right_terminal, { desc = "Close right terminal" })
 
-
-
+-- :q で終了する際、バックグラウンドや右側に残っているターミナルジョブを自動で閉じて E948 / E676 エラーを防ぐ
+vim.api.nvim_create_autocmd({ "QuitPre", "ExitPre" }, {
+  callback = function()
+    local cur_win = vim.api.nvim_get_current_win()
+    for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+      if win ~= cur_win then
+        local cfg = vim.api.nvim_win_get_config(win)
+        local buf = vim.api.nvim_win_get_buf(win)
+        if cfg.relative == "" and vim.bo[buf].buftype == "" then
+          return -- 他にまだ通常のファイル編集ウィンドウが残っている場合は終了しない
+        end
+      end
+    end
+    -- 最後の編集ウィンドウを閉じる時は、残っているターミナルバッファを強制終了する
+    for _, b in ipairs(vim.api.nvim_list_bufs()) do
+      if vim.api.nvim_buf_is_valid(b) and vim.bo[b].buftype == "terminal" then
+        pcall(vim.api.nvim_buf_delete, b, { force = true })
+      end
+    end
+  end,
+})
