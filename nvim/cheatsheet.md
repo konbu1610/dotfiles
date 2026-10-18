@@ -5,9 +5,16 @@ Neovimの設定（`lua/config/` および `lua/plugins/`）に基づくキーマ
 ---
 
 ## 📌 あなたのカスタム設定・コマンド (Custom Settings & Keymaps)
-*これらの設定は `lua/config/keymaps.lua`, `options.lua`, `autocmds.lua` に基づいています。*
 
-### ⌨️ キーマップ・入力補助
+### 📂 設定ファイルの構成 (`lua/config/`)
+| ファイル | 役割・書かれている内容 |
+| :--- | :--- |
+| **`options.lua`** | インデント幅（2スペース）、Inlay Hints のデフォルト有効化などの基本オプション |
+| **`keymaps.lua`** | すべてのカスタムキーマップ・ユーザーコマンド（`:Go` など）の定義一覧 |
+| **`autocmds.lua`** | すべての自動実行イベント（OSC 7 通知、`:q` 時のターミナル自動終了、C/C++ の 4 スペース・Inlay Hints 無効化） |
+| **`terminal.lua`** | **Ghostty（Neovim内蔵ターミナル）** と **WezTerm** のターミナル開閉・全画面切り替え・競プロ移動の実装本体 |
+
+### ⌨️ キーマップ・入力補助 (`keymaps.lua`)
 * **挿入モード抜ける**: `jj` (挿入モード) $\rightarrow$ `Esc` と同様にノーマルモードに戻る
 * **数値の増減**:
   * `+` (ノーマルモード) $\rightarrow$ 数値をインクリメント (`<C-a>`)
@@ -15,20 +22,23 @@ Neovimの設定（`lua/config/` および `lua/plugins/`）に基づくキーマ
 * **コメントアウト**:
   * `<leader>cc` (ノーマルモード) $\rightarrow$ 現在の行をコメントアウト
   * `<leader>cc` (ビジュアルモード) $\rightarrow$ 選択した範囲をコメントアウト
+* **全選択**:
+  * `<leader>va` (ノーマルモード) $\rightarrow$ ファイル全体を選択 (`ggVG`)
 
-### 💻 WezTerm 連携 & ウィンドウ移動
-`smart-splits.nvim` により、Neovimの分割ウィンドウとWezTermのペインを同一のキーでシームレスに行き来できます。
-* **ウィンドウ/ペイン移動**:
+### 💻 ターミナル連携 (Ghostty / WezTerm) & ウィンドウ移動 (`keymaps.lua`, `terminal.lua`)
+* **ターミナルのトグル・全画面表示 (Ghostty / WezTerm 共通操作)**:
+  * **`Cmd + j`** (`<D-j>`) $\rightarrow$ 編集中のファイルを自動保存し、そのファイルのディレクトリで **右側（幅30%）にターミナルを開く** / 既に表示中なら隠す
+  * **`Cmd + Shift + j`** (`<D-J>`) $\rightarrow$ **全画面（100%）でターミナルを表示** / 既に全画面なら右側（30%）の分割表示に戻す
+  * `<leader>t` (WezTerm専用予備) $\rightarrow$ WezTerm CLI 経由で右ペイン（幅30%）をトグル開閉
+* **ウィンドウ/ペイン移動 (`smart-splits.nvim`)**:
   * `<C-h>` $\rightarrow$ 左のウィンドウ/ペインへ移動
   * `<C-j>` $\rightarrow$ 下のウィンドウ/ペインへ移動
   * `<C-k>` $\rightarrow$ 上のウィンドウ/ペインへ移動
   * `<C-l>` $\rightarrow$ 右のウィンドウ/ペインへ移動
-* **WezTermペインのトグル**:
-  * `<leader>t` $\rightarrow$ 現在のファイルがあるディレクトリを開いた状態で、右側にWezTermペインを幅30%で開く / 既に右側にペインがあれば閉じる
-* **ディレクトリ自動同期 (OSC 7)**:
-  * バッファやウィンドウの切り替え（`BufEnter`, `WinEnter`）時に、現在のファイルディレクトリをWezTermに自動で通知します（新しく開くペインが同じディレクトリで始まります）。
+* **ディレクトリ自動同期 (OSC 7) (`autocmds.lua`)**:
+  * バッファやウィンドウの切り替え（`BufEnter`, `WinEnter`）時に、現在のファイルディレクトリをターミナルに自動で通知します。
 
-### 🏆 競技プログラミング用ショートカット
+### 🏆 競技プログラミング用ショートカット (`keymaps.lua`, `terminal.lua`)
 * **問題ディレクトリ移動**:
   * `:Go <問題ラベル>` (例: `:Go b`)
     1. 親ディレクトリにある対象の問題フォルダ (例: `b/main.cpp`) へバッファを切り替えます。
