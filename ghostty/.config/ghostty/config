@@ -1,0 +1,23 @@
+# ==============================================================================
+# Ghostty Configuration
+# ==============================================================================
+
+# Font
+font-size = 18
+
+# Window & Appearance (WezTermの既存設定に準拠)
+background-opacity = 0.7
+background-blur = 20
+window-padding-x = 0
+window-padding-y = 0
+macos-titlebar-style = transparent
+
+# Theme
+# 好みに合わせて変更してください (利用可能なテーマ一覧: ghostty +list-themes)
+# 例: theme = dark:catppuccin-macchiato,light:catppuccin-latte
+theme = Catppuccin Mocha
+
+# Keybinds
+# Cmd+j / Cmd+Shift+j を CSI u シーケンス (<D-j> / <D-J>) として Neovim に伝達する
+keybind = super+j=csi:106;9u
+keybind = super+shift+j=csi:106;10u
