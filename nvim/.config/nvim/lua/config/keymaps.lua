@@ -15,8 +15,6 @@ vim.keymap.set("n", "<C-j>", ss.move_cursor_down, { desc = "Move to lower pane" 
 vim.keymap.set("n", "<C-k>", ss.move_cursor_up, { desc = "Move to upper pane" })
 vim.keymap.set("n", "<C-l>", ss.move_cursor_right, { desc = "Move to right pane" })
 
-
-
 vim.keymap.set("n", "<leader>cc", "V<leader>gc", {
   remap = true,
   desc = "Line comment (via Visual mode)",
@@ -69,7 +67,83 @@ Snacks.toggle
 -- 全選択（Command+A のような挙動）
 vim.keymap.set("n", "<leader>va", "ggVG", { desc = "Select all" })
 
--- 右側にトグルターミナルを開く (WezTermでの挙動を再現)
+-- ghostty使用時にトグルターミナルを開く (WezTermでの挙動を再現)
+local last_target_dir = nil
+
+local function set_terminal_layout(term, fullscreen)
+  if fullscreen then
+    term.opts.position = "float"
+    term.opts.width = 0
+    term.opts.height = 0
+    term.opts.border = "none"
+    term.opts.backdrop = false
+  else
+    term.opts.position = "right"
+    term.opts.width = 0.3
+  end
+end
+
+local function prepare_editor_and_get_dir()
+  -- インサートモードから直接押された場合はノーマルモードに戻す
+  if vim.fn.mode() == "i" then
+    vim.cmd("stopinsert")
+  end
+
+  if vim.bo.buftype == "" and vim.fn.expand("%") ~= "" then
+    local dir = vim.fn.expand("%:p:h")
+    if dir ~= "" and vim.fn.isdirectory(dir) == 1 then
+      last_target_dir = dir
+    end
+    -- 変更があれば自動保存
+    if vim.bo.modified then
+      vim.cmd("silent! update")
+    end
+  end
+
+  return last_target_dir or vim.fn.getcwd()
+end
+
+local toggle_fullscreen_terminal
+
+local function open_or_get_terminal(target_dir, fullscreen)
+  local win_opts = fullscreen
+      and {
+        position = "float",
+        width = 0,
+        height = 0,
+        border = "none",
+        backdrop = false,
+      }
+    or {
+      position = "right",
+      width = 0.3,
+    }
+
+  win_opts.keys = {
+    term_close_dj = { "<D-j>", "hide", desc = "Hide Terminal", mode = "t" },
+    term_zoom_dj = {
+      "<D-J>",
+      function()
+        toggle_fullscreen_terminal()
+      end,
+      desc = "Toggle Fullscreen Terminal",
+      mode = "t",
+    },
+  }
+
+  local term, created = Snacks.terminal.get(nil, {
+    cwd = target_dir,
+    win = win_opts,
+  })
+  if term and not created then
+    set_terminal_layout(term, fullscreen)
+    term:show()
+    term:focus()
+  end
+  return term
+end
+
+-- Cmd+j (<D-j>): 右側(30%)で表示 / 表示中(分割・全画面問わず)なら非表示にする
 local function toggle_right_terminal()
   -- 現在フォーカスしているバッファがターミナルの場合は閉じる (hide)
   if vim.bo.buftype == "terminal" then
@@ -83,25 +157,7 @@ local function toggle_right_terminal()
     return
   end
 
-  -- インサートモードから直接押された場合はノーマルモードに戻す
-  if vim.fn.mode() == "i" then
-    vim.cmd("stopinsert")
-  end
-
-  -- 現在編集中のファイルのディレクトリを取得
-  local target_dir = nil
-  if vim.bo.buftype == "" and vim.fn.expand("%") ~= "" then
-    local dir = vim.fn.expand("%:p:h")
-    if dir ~= "" and vim.fn.isdirectory(dir) == 1 then
-      target_dir = dir
-    end
-    -- 変更があれば自動保存
-    if vim.bo.modified then
-      vim.cmd("silent! update")
-    end
-  end
-
-  target_dir = target_dir or vim.fn.getcwd()
+  local target_dir = prepare_editor_and_get_dir()
 
   -- すでに画面上に表示されているターミナルを取得
   local open_terms = vim.tbl_filter(function(t)
@@ -122,26 +178,58 @@ local function toggle_right_terminal()
     t:hide()
   end
 
-  -- 対象ディレクトリのターミナルを開く (またはトグル再表示)
-  Snacks.terminal.toggle(nil, {
-    cwd = target_dir,
-    win = {
-      position = "right",
-      width = 0.3,
-      keys = {
-        term_close_dj = { "<D-j>", "hide", desc = "Hide Terminal", mode = "t" },
-        term_close_t = { "<C-t>", "hide", desc = "Hide Terminal", mode = "t" },
-        term_close_q = { "<C-q>", "hide", desc = "Hide Terminal", mode = "t" },
-      },
-    },
-  })
+  open_or_get_terminal(target_dir, false)
 end
 
--- Command+j (<D-j>) でどこからでもトグル (ノーマル, ビジュアル, インサート, ターミナル)
+-- Cmd+Shift+j (<D-J>): 全画面でターミナルを表示 / 全画面表示中なら右側(30%)に戻す
+toggle_fullscreen_terminal = function()
+  -- すでに画面上に表示されているターミナルを取得
+  local open_terms = vim.tbl_filter(function(t)
+    return t:valid()
+  end, Snacks.terminal.list())
+
+  -- ターミナル内にフォーカスがある場合、そのターミナルの 全画面 ⇄ 右側(30%) を切り替える
+  if vim.bo.buftype == "terminal" then
+    for _, t in ipairs(open_terms) do
+      if t.buf == vim.api.nvim_get_current_buf() then
+        local is_fullscreen = (t.opts.position == "float")
+        t:hide()
+        set_terminal_layout(t, not is_fullscreen)
+        t:show()
+        t:focus()
+        return
+      end
+    end
+  end
+
+  local target_dir = prepare_editor_and_get_dir()
+
+  -- 同じディレクトリのターミナルが既に表示中なら 全画面 ⇄ 右側(30%) を切り替える
+  for _, t in ipairs(open_terms) do
+    local term_cwd = vim.b[t.buf].snacks_terminal and vim.b[t.buf].snacks_terminal.cwd
+    if term_cwd == target_dir then
+      local is_fullscreen = (t.opts.position == "float")
+      t:hide()
+      set_terminal_layout(t, not is_fullscreen)
+      t:show()
+      t:focus()
+      return
+    end
+  end
+
+  -- 他のディレクトリのターミナルが表示されていたら閉じる
+  for _, t in ipairs(open_terms) do
+    t:hide()
+  end
+
+  -- 非表示状態から全画面で開く
+  open_or_get_terminal(target_dir, true)
+end
+
+-- Command+j (<D-j>) / Command+Shift+j (<D-J>) でトグル・全画面表示
 vim.keymap.set({ "n", "v", "i", "t" }, "<D-j>", toggle_right_terminal, { desc = "Toggle right terminal" })
-vim.keymap.set({ "n", "v", "t" }, "<C-t>", toggle_right_terminal, { desc = "Toggle right terminal" })
-vim.keymap.set({ "n", "v" }, "<leader>j", toggle_right_terminal, { desc = "Toggle right terminal" })
-vim.keymap.set("t", "<C-q>", toggle_right_terminal, { desc = "Close right terminal" })
+vim.keymap.set({ "n", "v", "i", "t" }, "<D-J>", toggle_fullscreen_terminal, { desc = "Toggle fullscreen terminal" })
+
 
 -- :q で終了する際、バックグラウンドや右側に残っているターミナルジョブを自動で閉じて E948 / E676 エラーを防ぐ
 vim.api.nvim_create_autocmd({ "QuitPre", "ExitPre" }, {
