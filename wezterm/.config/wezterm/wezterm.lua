@@ -4,8 +4,16 @@ local config = wezterm.config_builder()
 config.automatically_reload_config = true
 if wezterm.target_triple == "aarch64-apple-darwin" then
 	config.font_size = 18.0
+	config.font = wezterm.font_with_fallback({
+		"JetBrains Mono",
+		"Hiragino Sans",
+	})
 elseif string.find(wezterm.target_triple, "linux") then
 	config.font_size = 12.0
+	config.font = wezterm.font_with_fallback({
+		"JetBrains Mono",
+		"Noto Sans CJK JP",
+	})
 end
 config.use_ime = true
 config.window_background_opacity = 0.7

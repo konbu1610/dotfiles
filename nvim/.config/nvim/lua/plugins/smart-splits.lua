@@ -1,15 +1,19 @@
 return {
-  "mrjones2014/smart-splits.nvim",
+  "smart-splits-nvim/smart-splits.nvim",
   lazy = false,
+  dependencies = {
+    "smart-splits-nvim/backend-wezterm",
+  },
   opts = {
-    multiplexer_integration = "wezterm",
-    at_edge = function(ctx)
-      local ft = vim.bo[ctx.bufnr].filetype
-      -- snacks_picker_list を明示的にブロック対象に追加
-      if ft == "snacks_picker_list" or ft == "snacks_explorer" then
-        return false -- WezTermへは飛ばず、Neovim内の移動を試みる
-      end
-      return true
-    end,
+    mux = {
+      backend = "smart-splits-backend-wezterm",
+      -- Ghostty など WezTerm 以外の端末で起動した際に警告を出さない
+      warn_if_unusable = false,
+    },
+    move = {
+      -- v3 で snacks explorer (zindex < 50 のサイドバー型フロート) はネイティブ対応されたため、
+      -- 以前の at_edge カスタム関数は不要になりました
+      at_edge = "stop",
+    },
   },
 }
