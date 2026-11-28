@@ -25,3 +25,18 @@ vim.diagnostic.config({
     border = "rounded",
   },
 })
+
+-- 空行の ~ を消し、ウィンドウ分割線を滑らかな罫線に整える
+vim.opt.fillchars:append({
+  eob = " ",
+  horiz = "─",
+  horizup = "┴",
+  horizdown = "┬",
+  vert = "│",
+  vertleft = "┤",
+  vertright = "├",
+  verthoriz = "┼",
+})
+
+-- 上部のパンくずリスト (dropbar.nvim) と重複するため、Lualine の trouble シンボル表示を無効化
+vim.g.trouble_lualine = false
