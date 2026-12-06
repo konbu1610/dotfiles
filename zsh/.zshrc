@@ -144,6 +144,35 @@ if [[ -n "$PROCON_BASE_DIR" ]]; then
   alias rcc='python3 $PROCON_BASE_DIR/Library/commands/rust_build_problem.py'
   alias moveNextProb='source $PROCON_BASE_DIR/Library/commands/cdNextProbrem.sh'
   alias ojt='oj t -m ignore-spaces-and-newlines'
+
+  # Java 競技プログラミング用コマンド (AtCoder Java 24 互換チェック + ac-library-java 対応)
+  javac24() {
+    local cp="."
+    [[ -n "$JAVA_ACL_JAR" && -f "$JAVA_ACL_JAR" ]] && cp=".:$JAVA_ACL_JAR"
+    javac --release 24 -encoding UTF-8 -cp "$cp" "${@:-Main.java}"
+  }
+  java24() {
+    local target="${1:-Main}"
+    local cls="${target%.java}"
+    [[ $# -gt 0 ]] && shift
+    local cp="."
+    [[ -n "$JAVA_ACL_JAR" && -f "$JAVA_ACL_JAR" ]] && cp=".:$JAVA_ACL_JAR"
+    java -Xss256m -cp "$cp" "$cls" "$@"
+  }
+  ojtj() {
+    local cp="."
+    [[ -n "$JAVA_ACL_JAR" && -f "$JAVA_ACL_JAR" ]] && cp=".:$JAVA_ACL_JAR"
+    oj t -c "java -Xss256m -cp $cp Main" -m ignore-spaces-and-newlines "$@"
+  }
+  jinit() {
+    local tmpl="$HOME/Library/Preferences/atcoder-cli-nodejs/java/Main.java"
+    [[ ! -f "$tmpl" ]] && tmpl="$PROCON_BASE_DIR/Library/java/Main.java"
+    if [[ -f "Main.java" && "$1" != "-f" ]]; then
+      echo "Main.java already exists. Use 'jinit -f' to overwrite."
+      return 1
+    fi
+    cp "$tmpl" ./Main.java
+  }
 fi
 
 if [[ -n "$ACL_BASE_DIR" ]]; then
@@ -174,6 +203,10 @@ elif [ "$OS_NAME" = "Darwin" ]; then
   # Homebrew 版 rustc より rustup (~/.cargo/bin) を優先する
   typeset -U path
   path=("$HOME/.cargo/bin" $path)
+  if [[ -d "/opt/homebrew/opt/openjdk@25" ]]; then
+    export JAVA_HOME="/opt/homebrew/opt/openjdk@25/libexec/openjdk.jdk/Contents/Home"
+    path=("/opt/homebrew/opt/openjdk@25/bin" $path)
+  fi
 fi
 
 eval "$(zoxide init zsh)"
