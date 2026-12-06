@@ -39,10 +39,10 @@ vim.api.nvim_create_autocmd({ "QuitPre", "ExitPre" }, {
   end,
 })
 
--- 3. C/C++・Markdown ファイルのインデント幅を 4 スペースに設定
+-- 3. C/C++・Java・Markdown ファイルのインデント幅を 4 スペースに設定
 vim.api.nvim_create_autocmd("FileType", {
-  desc = "Set 4-space indentation for C/C++ and Markdown files",
-  pattern = { "cpp", "c", "hpp", "h", "markdown", "markdown.mdx" },
+  desc = "Set 4-space indentation for C/C++, Java, and Markdown files",
+  pattern = { "cpp", "c", "hpp", "h", "java", "markdown", "markdown.mdx" },
   callback = function()
     vim.opt_local.expandtab = true
     vim.opt_local.shiftwidth = 4

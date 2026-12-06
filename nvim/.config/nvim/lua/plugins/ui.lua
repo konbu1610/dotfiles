@@ -62,14 +62,31 @@ return {
       },
     },
   },
-  -- LSPホバー・シグネチャヘルプに角丸枠線を付与
+  -- LSPホバー・シグネチャヘルプに角丸枠線を付与 + jdtlsの頻繁な進捗通知を非表示
   {
     "folke/noice.nvim",
-    opts = {
-      presets = {
-        lsp_doc_border = true,
-      },
-    },
+    opts = function(_, opts)
+      opts.presets = opts.presets or {}
+      opts.presets.lsp_doc_border = true
+      opts.routes = opts.routes or {}
+      table.insert(opts.routes, {
+        filter = {
+          event = "lsp",
+          kind = "progress",
+          cond = function(message)
+            local progress = vim.tbl_get(message.opts, "progress")
+            if not progress or progress.client ~= "jdtls" then
+              return false
+            end
+            local text = ((progress.title or "") .. " " .. (progress.message or "")):lower()
+            return text:find("publish%s*diagnostics") ~= nil
+              or text:find("validate%s*documents") ~= nil
+              or text:find("building") ~= nil
+          end,
+        },
+        opts = { skip = true },
+      })
+    end,
   },
   -- キーマップガイド (which-key) の枠線を角丸に設定
   {

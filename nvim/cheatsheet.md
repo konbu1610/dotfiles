@@ -11,7 +11,7 @@ Neovimの設定（`lua/config/` および `lua/plugins/`）に基づくキーマ
 | :--- | :--- |
 | **`options.lua`** | インデント幅（2スペース）、Inlay Hints のデフォルト有効化などの基本オプション |
 | **`keymaps.lua`** | すべてのカスタムキーマップ・ユーザーコマンド（`:Go` など）の定義一覧 |
-| **`autocmds.lua`** | すべての自動実行イベント（OSC 7 通知、`:q` 時のターミナル自動終了、C/C++・Markdown の 4 スペース、C/C++ の Inlay Hints 無効化） |
+| **`autocmds.lua`** | すべての自動実行イベント（OSC 7 通知、`:q` 時のターミナル自動終了、C/C++・Java・Markdown の 4 スペース、C/C++ の Inlay Hints 無効化） |
 | **`terminal.lua`** | **Ghostty（Neovim内蔵ターミナル）** と **WezTerm** のターミナル開閉・全画面切り替え・競プロ移動の実装本体 |
 
 ### ⌨️ キーマップ・入力補助 (`keymaps.lua`)
@@ -48,7 +48,7 @@ Neovimの設定（`lua/config/` および `lua/plugins/`）に基づくキーマ
 ### ⚙️ 言語・その他のカスタム設定
 * **インデント設定**:
   * デフォルト: **2スペース** (`tabstop=2`, `shiftwidth=2`, `expandtab`)
-  * C / C++ / HPP / H / Markdown ファイル: 自動的に **4スペース** に設定されます。
+  * C / C++ / HPP / H / Java / Markdown ファイル: 自動的に **4スペース** に設定されます。
 * **Inlay Hints (型推論・パラメータ名表示)**:
   * デフォルトで有効化されていますが、C/C++ファイル (`c`, `cpp`, `h`, `hpp`) についてはLSPアタッチ時に自動的にオフになります。
 * **背景透過切り替え**:
