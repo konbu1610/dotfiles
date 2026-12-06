@@ -171,6 +171,9 @@ if [ "$OS_NAME" = "Linux" ]; then
   source "$HOME/.cargo/env"
 elif [ "$OS_NAME" = "Darwin" ]; then
   # Mac用の設定をここに記述します
+  # Homebrew 版 rustc より rustup (~/.cargo/bin) を優先する
+  typeset -U path
+  path=("$HOME/.cargo/bin" $path)
 fi
 
 eval "$(zoxide init zsh)"
