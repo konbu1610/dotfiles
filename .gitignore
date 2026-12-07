@@ -1,1 +1,6 @@
 .antigravitycli/
+.DS_Store
+.nvimlog
+*.rayconfig
+.zshrc.local
+
